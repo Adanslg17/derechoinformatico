@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Derecho Informático</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --midnight: #060e1a;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --slate: #1e2d45;
+    --text: #d4dce8;
+    --text-muted: #7a93b0;
+    --border: rgba(201,168,76,0.2);
+    --card: rgba(30,45,69,0.6);
+    --success: #2ecc71;
+    --error: #e74c3c;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family:'Source Sans 3', sans-serif;
+    background: var(--midnight);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(201,168,76,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(10,22,40,0.8) 0%, transparent 60%);
+    pointer-events:none; z-index:0;
+  }
+
+  nav {
+    position:fixed; top:0; left:0; right:0;
+    background: rgba(6,14,26,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    z-index: 1000;
+    padding: 0 40px;
+    display:flex; align-items:center; justify-content:space-between;
+    height: 64px;
+  }
+  .nav-logo {
+    font-family:'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight:700;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    text-decoration:none;
+  }
+  .nav-links {
+    display:flex; gap:6px; align-items:center; list-style:none;
+    flex-wrap:wrap;
+  }
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration:none;
+    font-size:0.82rem;
+    font-weight:600;
+    padding: 6px 12px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    letter-spacing:0.04em;
+  }
+  .nav-links a:hover { color: var(--gold); background: rgba(201,168,76,0.08); }
+  .nav-auth { display:flex; gap:10px; }
+  .btn-outline {
+    background:transparent;
+    border:1px solid var(--border);
+    color: var(--gold);
+    padding:8px 18px;
+    border-radius:4px;
+    font-family:'Source Sans 3',sans-serif;
+    font-size:0.82rem;
+    font-weight:600;
+    cursor:pointer;
+    transition: all 0.2s;
+    letter-spacing:0.04em;
+  }
+  .btn-outline:hover { background: rgba(201,168,76,0.1); border-color: var(--gold); }
+  .btn-primary {
+    background: var(--gold);
+    border:1px solid var(--gold);
+    color: var(--midnight);
+    padding:8px 18px;
+    border-radius:4px;
+    font-family:'Source Sans 3',sans-serif;
+    font-size:0.82rem;
+    font-weight:700;
+    cursor:pointer;
+    transition: all 0.2s;
+    letter-spacing:0.04em;
+  }
+  .btn-primary:hover { background: var(--gold-light); }
+
+  #hero {
+    min-height: 100vh;
+    display:flex; flex-direction:column;
+    justify-content:center; align-items:center;
+    text-align:center;
+    padding: 100px 40px 60px;
+    position:relative;
+  }
+  .hero-eyebrow {
+    font-size:0.75rem;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color: var(--gold);
+    margin-bottom:20px;
+    font-weight:600;
+    border: 1px solid var(--border);
+    padding:6px 16px;
+    border-radius:2px;
+    display:inline-block;
+  }
+  #hero h1 {
+    font-family:'Playfair Display',serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight:900;
+    line-height:1.1;
+    color:#fff;
+    max-width:800px;
+  }
+  #hero h1 span { color: var(--gold); }
+  #hero p {
+    margin-top:24px;
+    font-size:1.1rem;
+    color: var(--text-muted);
+    max-width:600px;
+    line-height:1.7;
+    font-weight:300;
+  }
+  .hero-actions {
+    margin-top:40px;
+    display:flex; gap:14px; flex-wrap:wrap; justify-content:center;
+  }
+  .hero-scroll {
+    position:absolute; bottom:40px; left:50%; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    color: var(--text-muted); font-size:0.75rem; letter-spacing:0.1em;
+    text-transform:uppercase;
+    animation: bounce 2s infinite;
+  }
+  .hero-scroll::after {
+    content:'↓'; font-size:1.2rem; color: var(--gold);
+  }
+  @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+  .section-wrapper {
+    max-width: 1200px;
+    margin:0 auto;
+    padding: 80px 40px;
+    position:relative; z-index:1;
+  }
+  .section-label {
+    font-size:0.7rem;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color: var(--gold);
+    font-weight:700;
+    margin-bottom:12px;
+  }
+  .section-title {
+    font-family:'Playfair Display',serif;
+    font-size:clamp(1.8rem,4vw,2.8rem);
+    font-weight:700;
+    color:#fff;
+    margin-bottom:16px;
+    line-height:1.2;
+  }
+  .section-title span { color: var(--gold); }
+  .section-desc {
+    color: var(--text-muted);
+    font-size:1rem;
+    line-height:1.7;
+    max-width:680px;
+    font-weight:300;
+  }
+  .divider {
+    width:60px; height:3px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    margin:20px 0 40px;
+  }
+
+  .topics-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+    gap:1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius:8px;
+    overflow:hidden;
+    margin-top:50px;
+  }
+  .topic-card {
+    background: var(--card);
+    padding:36px 32px;
+    position:relative;
+    overflow:hidden;
+    transition: background 0.3s;
+    cursor:pointer;
+  }
+  .topic-card::before {
+    content:'';
+    position:absolute; top:0; left:0; right:0;
+    height:2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    opacity:0; transition:opacity 0.3s;
+  }
+  .topic-card:hover { background: rgba(30,45,69,0.9); }
+  .topic-card:hover::before { opacity:1; }
+  .topic-number {
+    font-family:'Playfair Display',serif;
+    font-size:3rem;
+    font-weight:900;
+    color: rgba(201,168,76,0.12);
+    position:absolute; top:16px; right:24px;
+    line-height:1;
+  }
+  .topic-icon { font-size:2rem; margin-bottom:16px; }
+  .topic-card h3 {
+    font-family:'Playfair Display',serif;
+    font-size:1.15rem;
+    font-weight:700;
+    color:#fff;
+    margin-bottom:12px;
+  }
+  .topic-card p {
+    color: var(--text-muted);
+    font-size:0.9rem;
+    line-height:1.65;
+    font-weight:300;
+  }
+  .topic-card .read-more {
+    margin-top:16px;
+    display:inline-flex; align-items:center; gap:6px;
+    color: var(--gold);
+    font-size:0.8rem;
+    font-weight:600;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:gap 0.2s;
+    text-decoration:none;
+  }
+  .topic-card .read-more:hover { gap:10px; }
+
+  #tema-detalle {
+    display:none;
+    background: rgba(6,14,26,0.98);
+    position:fixed; inset:0; z-index:2000;
+    overflow-y:auto;
+    padding:0;
+  }
+  .detalle-inner {
+    max-width:820px;
+    margin:0 auto;
+    padding:80px 40px;
+  }
+  .detalle-close {
+    position:fixed; top:24px; right:32px;
+    background: var(--card);
+    border:1px solid var(--border);
+    color: var(--text-muted);
+    width:40px; height:40px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.2rem;
+    cursor:pointer; z-index:10;
+    transition: all 0.2s;
+  }
+  .detalle-close:hover { color:#fff; border-color: var(--gold); }
+  .detalle-inner h2 {
+    font-family:'Playfair Display',serif;
+    font-size:2.2rem; color:#fff; margin-bottom:8px;
+  }
+  .detalle-inner .subtitle {
+    color:var(--gold); font-size:0.85rem; letter-spacing:0.1em;
+    text-transform:uppercase; font-weight:600; margin-bottom:30px;
+  }
+  .detalle-inner p { color:var(--text-muted); line-height:1.8; margin-bottom:16px; font-size:0.97rem; }
+  .detalle-inner h4 {
+    color: var(--gold); font-family:'Playfair Display',serif;
+    font-size:1.1rem; margin:28px 0 12px;
+  }
+  .detalle-inner ul { list-style:none; padding:0; margin-bottom:20px; }
+  .detalle-inner ul li {
+    color:var(--text); font-size:0.92rem;
+    padding:8px 0 8px 20px; position:relative;
+    border-bottom:1px solid rgba(201,168,76,0.06);
+  }
+  .detalle-inner ul li::before { content:'›'; color:var(--gold); position:absolute; left:0; }
+  .detalle-ref-img {
+    width:100%; border-radius:6px; margin:20px 0;
+    border:1px solid var(--border);
+    object-fit:cover; height:200px;
+    background: linear-gradient(135deg, var(--slate), var(--navy));
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-muted); font-size:0.85rem;
+    overflow:hidden;
+  }
+  .detalle-ref-img img { width:100%; height:100%; object-fit:cover; }
+
+  .modal-overlay {
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(6,14,26,0.92);
+    backdrop-filter:blur(8px);
+    z-index:3000;
+    align-items:center; justify-content:center;
+  }
+  .modal-overlay.active { display:flex; }
+  .modal-box {
+    background: var(--navy);
+    border:1px solid var(--border);
+    border-radius:10px;
+    width:100%; max-width:440px;
+    padding:48px 40px;
+    position:relative;
+    box-shadow:0 40px 80px rgba(0,0,0,0.6);
+  }
+  .modal-close-btn {
+    position:absolute; top:16px; right:16px;
+    background:transparent; border:none;
+    color:var(--text-muted); font-size:1.4rem;
+    cursor:pointer; width:32px; height:32px;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:4px; transition:color 0.2s;
+  }
+  .modal-close-btn:hover { color:#fff; }
+  .modal-box h2 {
+    font-family:'Playfair Display',serif;
+    font-size:1.7rem; color:#fff; margin-bottom:6px;
+  }
+  .modal-box .modal-sub {
+    color:var(--text-muted); font-size:0.88rem; margin-bottom:30px;
+  }
+  .form-group { margin-bottom:18px; }
+  .form-group label {
+    display:block; font-size:0.78rem; font-weight:600;
+    letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--text-muted); margin-bottom:7px;
+  }
+  .form-group input {
+    width:100%; background:rgba(255,255,255,0.04);
+    border:1px solid var(--border); border-radius:5px;
+    color:#fff; font-family:'Source Sans 3',sans-serif;
+    font-size:0.95rem; padding:12px 14px;
+    transition: border-color 0.2s;
+    outline:none;
+  }
+  .form-group input:focus { border-color: var(--gold); }
+  .form-error { color:var(--error); font-size:0.8rem; margin-top:5px; display:none; }
+  .modal-btn-full {
+    width:100%; background:var(--gold); border:none;
+    color:var(--midnight); font-family:'Source Sans 3',sans-serif;
+    font-size:0.92rem; font-weight:700;
+    padding:13px; border-radius:5px; cursor:pointer;
+    margin-top:6px; transition:background 0.2s;
+    letter-spacing:0.04em;
+  }
+  .modal-btn-full:hover { background:var(--gold-light); }
+  .modal-link {
+    color:var(--gold); font-size:0.85rem; cursor:pointer;
+    background:none; border:none; font-family:inherit;
+    text-decoration:underline; padding:0;
+  }
+  .modal-switch {
+    text-align:center; margin-top:20px;
+    color:var(--text-muted); font-size:0.85rem;
+  }
+  .forgot-link {
+    text-align:right; margin-top:-10px; margin-bottom:18px;
+  }
+  .forgot-link button {
+    background:none; border:none; color:var(--text-muted);
+    font-size:0.8rem; cursor:pointer; font-family:inherit;
+    transition:color 0.2s;
+  }
+  .forgot-link button:hover { color:var(--gold); }
+  .alert-msg {
+    padding:10px 14px; border-radius:5px; font-size:0.85rem;
+    margin-bottom:16px; display:none;
+  }
+  .alert-msg.success { background:rgba(46,204,113,0.12); border:1px solid rgba(46,204,113,0.3); color:#2ecc71; }
+  .alert-msg.error { background:rgba(231,76,60,0.12); border:1px solid rgba(231,76,60,0.3); color:#e74c3c; }
+
+  #user-bar {
+    display:none;
+    align-items:center; gap:12px;
+  }
+  .user-name {
+    color:var(--gold); font-size:0.85rem; font-weight:600;
+  }
+
+  #comentarios {
+    background: rgba(10,22,40,0.5);
+    border-top:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+  }
+  .comentarios-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px; margin-top:40px;
+  }
+  @media(max-width:700px){ .comentarios-grid{grid-template-columns:1fr;} }
+  .comment-form-area textarea {
+    width:100%; background:rgba(255,255,255,0.03);
+    border:1px solid var(--border); border-radius:6px;
+    color:#fff; font-family:'Source Sans 3',sans-serif;
+    font-size:0.95rem; padding:14px;
+    resize:vertical; min-height:120px;
+    outline:none; transition:border-color 0.2s;
+  }
+  .comment-form-area textarea:focus { border-color:var(--gold); }
+  .comment-form-area .btn-primary { margin-top:10px; }
+  .locked-msg {
+    background:rgba(201,168,76,0.06);
+    border:1px dashed var(--border);
+    border-radius:6px; padding:30px;
+    text-align:center; color:var(--text-muted);
+  }
+  .locked-msg span { color:var(--gold); cursor:pointer; font-weight:600; }
+  .comments-list { display:flex; flex-direction:column; gap:16px; }
+  .comment-item {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:6px; padding:18px 20px;
+  }
+  .comment-author {
+    font-weight:700; color:#fff; font-size:0.9rem;
+    display:flex; align-items:center; gap:10px; margin-bottom:6px;
+  }
+  .comment-author .badge {
+    background:rgba(201,168,76,0.15); color:var(--gold);
+    font-size:0.68rem; padding:2px 8px; border-radius:20px;
+    font-weight:600; letter-spacing:0.06em;
+  }
+  .comment-date { color:var(--text-muted); font-size:0.75rem; }
+  .comment-text { color:var(--text-muted); font-size:0.9rem; line-height:1.6; margin-top:6px; }
+
+  #fuentes { background: var(--midnight); }
+  .fuentes-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:16px; margin-top:40px;
+  }
+  .fuente-item {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:6px; padding:20px 22px;
+    transition:border-color 0.2s;
+  }
+  .fuente-item:hover { border-color: rgba(201,168,76,0.4); }
+  .fuente-item h4 {
+    color:#fff; font-size:0.92rem; font-weight:700; margin-bottom:6px;
+  }
+  .fuente-item p { color:var(--text-muted); font-size:0.82rem; line-height:1.5; }
+  .fuente-item a { color:var(--gold); font-size:0.8rem; text-decoration:none; }
+  .fuente-item a:hover { text-decoration:underline; }
+  .fuente-tag {
+    display:inline-block; background:rgba(201,168,76,0.1);
+    color:var(--gold); font-size:0.68rem; padding:2px 8px;
+    border-radius:20px; font-weight:600; margin-bottom:10px;
+    letter-spacing:0.06em; text-transform:uppercase;
+  }
+
+  .ref-images-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:16px; margin-top:40px;
+  }
+  .ref-img-card {
+    border-radius:8px; overflow:hidden;
+    border:1px solid var(--border); position:relative;
+    aspect-ratio:16/9;
+    background: linear-gradient(135deg, var(--slate) 0%, var(--navy) 100%);
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:10px;
+  }
+  .ref-img-card .img-icon { font-size:2.5rem; }
+  .ref-img-card .img-label {
+    color:var(--text-muted); font-size:0.78rem; text-align:center; padding:0 16px;
+  }
+  .ref-img-card .img-overlay {
+    position:absolute; inset:0;
+    background:linear-gradient(180deg,transparent 50%,rgba(6,14,26,0.9) 100%);
+  }
+  .ref-img-card .img-caption {
+    position:absolute; bottom:12px; left:14px; right:14px;
+    color:#fff; font-size:0.78rem; font-weight:600; z-index:1;
+  }
+
+  footer {
+    background: var(--midnight);
+    border-top: 1px solid var(--border);
+    padding:40px;
+    text-align:center;
+    color:var(--text-muted);
+    font-size:0.82rem;
+  }
+  footer span { color:var(--gold); }
+
+  .tag-pill {
+    display:inline-block;
+    background:rgba(201,168,76,0.1); color:var(--gold);
+    font-size:0.72rem; padding:3px 10px; border-radius:20px;
+    font-weight:600; letter-spacing:0.06em; margin:3px 3px 3px 0;
+    border:1px solid rgba(201,168,76,0.2);
+  }
+
+
+  body:not(.logged-in) #temas,
+  body:not(.logged-in) #fuentes,
+  body:not(.logged-in) footer {
+    display: none;
+  }
+
+  body:not(.logged-in) .nav-links {
+    display: none;
+  }
+
+  body:not(.logged-in) .hero-scroll {
+    display: none;
+  }
+
+  .access-notice {
+    margin-top: 28px;
+    max-width: 620px;
+    background: rgba(201,168,76,0.08);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 22px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    font-size: 0.95rem;
+  }
+
+  .access-notice strong {
+    color: var(--gold);
+  }
+
+  @media(max-width:768px){
+    nav { padding:0 16px; }
+    .nav-links { display:none; }
+    .section-wrapper { padding:60px 20px; }
+    .modal-box { padding:36px 24px; margin:20px; }
+    .detalle-inner { padding:60px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#hero" class="nav-logo">⚖ Derecho Informático</a>
+  <ul class="nav-links">
+    <li><a href="#temas">Temas</a></li>
+        <li><a href="#fuentes">Fuentes</a></li>
+  </ul>
+  <div class="nav-auth" id="auth-buttons">
+    <button class="btn-outline" onclick="openModal('login')">Iniciar sesión</button>
+    <button class="btn-primary" onclick="openModal('register')">Registrarse</button>
+  </div>
+  <div id="user-bar">
+    <span class="user-name" id="user-display"></span>
+    <button class="btn-outline" onclick="logout()">Salir</button>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="hero-eyebrow">Marco Jurídico</div>
+  <h1>Sistema de <span>Derecho</span> Informático</h1>
+  <p>Conoce el marco legal que regula el mundo digital en México: desde la protección de datos personales hasta los delitos cibernéticos y los derechos fundamentales en el entorno digital.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="requireAuthAccess()">Explorar temas</button>
+    <button class="btn-outline" onclick="openModal('register')">Crear cuenta gratis</button>
+  </div>
+  <div class="access-notice" id="access-notice">
+    <strong>Acceso requerido:</strong> para ver los temas, fuentes y contenido completo debes iniciar sesión o crear una cuenta.
+  </div>
+  <div class="hero-scroll">Desplázate</div>
+</section>
+
+<section id="temas">
+  <div class="section-wrapper">
+    <div class="section-label">Contenido principal</div>
+    <h2 class="section-title">Áreas del <span>Derecho Informático</span></h2>
+    <div class="divider"></div>
+    <p class="section-desc">El Derecho Informático es la rama jurídica que regula la creación, uso, acceso y distribución de la información a través de medios electrónicos y tecnológicos.</p>
+
+    <div class="topics-grid">
+
+      <div class="topic-card" onclick="openDetalle('datos')">
+        <div class="topic-number">01</div>
+        <div class="topic-icon">🔐</div>
+        <h3>Protección de Datos Personales</h3>
+        <p>Normativa que garantiza el control de los ciudadanos sobre su información personal en entornos digitales, con base en la LFPDPPP y la LGPDPPSO.</p>
+        <a class="read-more">Leer más →</a>
+      </div>
+
+      <div class="topic-card" onclick="openDetalle('delitos')">
+        <div class="topic-number">02</div>
+        <div class="topic-icon">🚨</div>
+        <h3>Delitos Informáticos</h3>
+        <p>Conductas ilícitas que utilizan sistemas computacionales como medio o como fin, reguladas por el Código Penal Federal y leyes especiales.</p>
+        <a class="read-more">Leer más →</a>
+      </div>
+
+      <div class="topic-card" onclick="openDetalle('propiedad')">
+        <div class="topic-number">03</div>
+        <div class="topic-icon">©</div>
+        <h3>Propiedad Intelectual Digital</h3>
+        <p>Derechos de autor y propiedad industrial aplicados a software, contenidos digitales, bases de datos, dominios y obras multimedia.</p>
+        <a class="read-more">Leer más →</a>
+      </div>
+
+      <div class="topic-card" onclick="openDetalle('comercio')">
+        <div class="topic-number">04</div>
+        <div class="topic-icon">🛒</div>
+        <h3>Comercio Electrónico</h3>
+        <p>Marco legal de las transacciones comerciales en línea: contratos electrónicos, firma digital, facturación electrónica y protección al consumidor digital.</p>
+        <a class="read-more">Leer más →</a>
+      </div>
+
+      <div class="topic-card" onclick="openDetalle('seguridad')">
+        <div class="topic-number">05</div>
+        <div class="topic-icon">🛡</div>
+        <h3>Seguridad Informática</h3>
+        <p>Obligaciones legales de personas y empresas para proteger sistemas de información, infraestructuras críticas y datos frente a amenazas cibernéticas.</p>
+        <a class="read-more">Leer más →</a>
+      </div>
+
+      <div class="topic-card" onclick="openDetalle('derechos')">
+        <div class="topic-number">06</div>
+        <div class="topic-icon">🌐</div>
+        <h3>Derechos Digitales</h3>
+        <p>Conjunto de derechos humanos y civiles aplicados al entorno digital: acceso a internet, libertad de expresión en línea, privacidad y neutralidad de red.</p>
+        <a class="read-more">Leer más →</a>
+      </div>
+
+      <div class="topic-card" onclick="openDetalle('responsabilidad')">
+        <div class="topic-number">07</div>
+        <div class="topic-icon">⚖</div>
+        <h3>Responsabilidad de Usuarios y Empresas</h3>
+        <p>Régimen de responsabilidad civil y penal aplicable a proveedores de servicios digitales, plataformas tecnológicas y usuarios finales.</p>
+        <a class="read-more">Leer más →</a>
+      </div>
+
+      <div class="topic-card" onclick="openDetalle('cpf')">
+        <div class="topic-number">08</div>
+        <div class="topic-icon">📜</div>
+        <h3>Código Penal Federal</h3>
+        <p>Artículos del CPF que tipifican los delitos cometidos mediante tecnología: acceso ilícito, revelación de datos, sabotaje informático y más.</p>
+        <a class="read-more">Leer más →</a>
+      </div>
+
+      <div class="topic-card" onclick="openDetalle('constitucion')">
+        <div class="topic-number">09</div>
+        <div class="topic-icon">🏛</div>
+        <h3>Constitución Política</h3>
+        <p>Artículos constitucionales que tutelan derechos digitales en México: privacidad, libre expresión, acceso a la información y protección de datos.</p>
+        <a class="read-more">Leer más →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="fuentes">
+  <div class="section-wrapper">
+    <div class="section-label">Bibliografía y referencias</div>
+    <h2 class="section-title">Fuentes de <span>Información</span></h2>
+    <div class="divider"></div>
+    <p class="section-desc">Toda la información presentada en este sitio está respaldada por legislación vigente, jurisprudencia y bibliografía académica reconocida.</p>
+
+    <div class="fuentes-grid">
+      <div class="fuente-item">
+        <div class="fuente-tag">Legislación</div>
+        <h4>LFPDPPP</h4>
+        <p>Ley Federal de Protección de Datos Personales en Posesión de los Particulares (2010).</p>
+        <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf" target="_blank">Ver documento oficial ↗</a>
+      </div>
+      <div class="fuente-item">
+        <div class="fuente-tag">Legislación</div>
+        <h4>Código Penal Federal</h4>
+        <p>Título Noveno, Capítulo II — Acceso ilícito a sistemas y equipos de informática. Arts. 211 bis 1–7.</p>
+        <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/CPF.pdf" target="_blank">Ver documento oficial ↗</a>
+      </div>
+      <div class="fuente-item">
+        <div class="fuente-tag">Constitución</div>
+        <h4>CPEUM — Arts. 6, 7, 16</h4>
+        <p>Constitución Política de los Estados Unidos Mexicanos. Derechos de privacidad, expresión e información.</p>
+        <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/CPEUM.pdf" target="_blank">Ver texto constitucional ↗</a>
+      </div>
+      <div class="fuente-item">
+        <div class="fuente-tag">Legislación</div>
+        <h4>Ley de Firma Electrónica</h4>
+        <p>Ley de Firma Electrónica Avanzada (LFEA, 2012). Regula el uso de la firma digital en trámites y comercio electrónico.</p>
+        <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LFEA.pdf" target="_blank">Ver documento oficial ↗</a>
+      </div>
+      <div class="fuente-item">
+        <div class="fuente-tag">Académica</div>
+        <h4>Altmark & Molina Quiroga</h4>
+        <p>«Tratado de Derecho Informático» (2012). Editorial La Ley. Referencia iberoamericana fundamental en la materia.</p>
+      </div>
+      <div class="fuente-item">
+        <div class="fuente-tag">Organismos</div>
+        <h4>INAI</h4>
+        <p>Instituto Nacional de Transparencia, Acceso a la Información y Protección de Datos Personales.</p>
+        <a href="https://www.inai.org.mx" target="_blank">Visitar INAI ↗</a>
+      </div>
+      <div class="fuente-item">
+        <div class="fuente-tag">Internacional</div>
+        <h4>Convenio de Budapest</h4>
+        <p>Convenio sobre Ciberdelincuencia del Consejo de Europa (2001). Marco internacional de referencia para delitos informáticos.</p>
+        <a href="https://www.oas.org/juridico/english/cyb_pry_budapest.pdf" target="_blank">Ver convenio ↗</a>
+      </div>
+      <div class="fuente-item">
+        <div class="fuente-tag">Legislación</div>
+        <h4>Código de Comercio</h4>
+        <p>Arts. 89–94 — Mensajes de datos, contratos electrónicos y firma en comercio digital.</p>
+        <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/CCom.pdf" target="_blank">Ver código ↗</a>
+      </div>
+      <div class="fuente-item">
+        <div class="fuente-tag">Organismos</div>
+        <h4>CERT-MX / CERT Nacional</h4>
+        <p>Centro de Respuesta a Incidentes Cibernéticos. Emite alertas y lineamientos de seguridad informática en México.</p>
+        <a href="https://www.gob.mx/sspc/sgissn" target="_blank">Ver CERT-MX ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 <span>Sistema de Derecho Informático</span> · Material educativo · Elaborado Por Bianca Sanchez Mora &amp; Caleb Adan Valencia Salgado</p>
+</footer>
+
+<div id="tema-detalle">
+  <button class="detalle-close" onclick="closeDetalle()">✕</button>
+  <div class="detalle-inner" id="detalle-content"></div>
+</div>
+
+<div class="modal-overlay" id="modal-login">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="closeModal('login')">✕</button>
+    <h2>Bienvenido</h2>
+    <p class="modal-sub">Ingresa a tu cuenta para acceder al contenido</p>
+    <div class="alert-msg" id="login-alert"></div>
+    <div class="form-group">
+      <label>Correo electrónico</label>
+      <input type="email" id="login-email" placeholder="tu@correo.com">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="login-pass" placeholder="••••••••">
+    </div>
+    <div class="forgot-link">
+      <button onclick="switchModal('login','forgot')">¿Olvidaste tu contraseña?</button>
+    </div>
+    <button class="modal-btn-full" onclick="doLogin()">Iniciar sesión</button>
+    <div class="modal-switch">¿No tienes cuenta? <button class="modal-link" onclick="switchModal('login','register')">Regístrate aquí</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-register">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="closeModal('register')">✕</button>
+    <h2>Crear cuenta</h2>
+    <p class="modal-sub">Crea una cuenta para acceder al contenido completo</p>
+    <div class="alert-msg" id="register-alert"></div>
+    <div class="form-group">
+      <label>Nombre completo</label>
+      <input type="text" id="reg-name" placeholder="Juan Pérez">
+    </div>
+    <div class="form-group">
+      <label>Correo electrónico</label>
+      <input type="email" id="reg-email" placeholder="tu@correo.com">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="reg-pass" placeholder="Mínimo 6 caracteres">
+    </div>
+    <div class="form-group">
+      <label>Confirmar contraseña</label>
+      <input type="password" id="reg-pass2" placeholder="Repite tu contraseña">
+    </div>
+    <button class="modal-btn-full" onclick="doRegister()">Crear mi cuenta</button>
+    <div class="modal-switch">¿Ya tienes cuenta? <button class="modal-link" onclick="switchModal('register','login')">Inicia sesión</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-forgot">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="closeModal('forgot')">✕</button>
+    <h2>Recuperar acceso</h2>
+    <p class="modal-sub">Ingresa tu correo y te enviaremos las instrucciones para restablecer tu contraseña</p>
+    <div class="alert-msg" id="forgot-alert"></div>
+    <div class="form-group">
+      <label>Correo electrónico</label>
+      <input type="email" id="forgot-email" placeholder="tu@correo.com">
+    </div>
+    <button class="modal-btn-full" onclick="doForgot()">Enviar instrucciones</button>
+    <div class="modal-switch"><button class="modal-link" onclick="switchModal('forgot','login')">← Volver a iniciar sesión</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = 'https://lseilsnoeikylkfbaxne.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_-CnWavTBFjInEvOYwOXU5w_WcqXOQgl';
+
+let supabaseClient = null;
+
+if (window.supabase && window.supabase.createClient) {
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+}
+
+function supabaseDisponible() {
+  if (!supabaseClient) {
+    alert('No se pudo cargar Supabase. Revisa tu conexión a internet o abre la página desde un servidor local, no solo con file://.');
+    return false;
+  }
+  return true;
+}
+const topics = {
+  datos: {
+    title:'Protección de Datos Personales',
+    subtitle:'Privacidad · LFPDPPP · INAI · Derechos ARCO',
+    icon:'🔐',
+    tags:['LFPDPPP','LGPDPPSO','INAI','Derechos ARCO','Aviso de Privacidad'],
+    content:`
+      <p>La <strong style="color:#fff">protección de datos personales</strong> es el conjunto de principios, derechos y obligaciones que garantiza a toda persona el control sobre la información que le identifica o podría identificarle. En México, este derecho está reconocido en el artículo 16 constitucional.</p>
+      <h4>Marco normativo principal</h4>
+      <ul>
+        <li><strong>LFPDPPP (2010)</strong> — Ley Federal de Protección de Datos Personales en Posesión de los Particulares: regula el tratamiento de datos por empresas y personas físicas con actividad comercial.</li>
+        <li><strong>LGPDPPSO (2017)</strong> — Ley General de Protección de Datos Personales en Posesión de Sujetos Obligados: aplica a todas las autoridades y entidades públicas.</li>
+        <li><strong>Autoridad garante:</strong> el INAI (Instituto Nacional de Transparencia, Acceso a la Información y Protección de Datos Personales) supervisa el cumplimiento.</li>
+      </ul>
+      <h4>Derechos ARCO</h4>
+      <ul>
+        <li><strong>Acceso:</strong> conocer qué datos posee el responsable y para qué.</li>
+        <li><strong>Rectificación:</strong> corregir datos incorrectos o incompletos.</li>
+        <li><strong>Cancelación:</strong> solicitar la supresión de datos cuando ya no sean necesarios.</li>
+        <li><strong>Oposición:</strong> negarse al uso de datos para fines específicos.</li>
+      </ul>
+      <h4>Principios fundamentales</h4>
+      <ul>
+        <li>Licitud, consentimiento, información, calidad, finalidad, lealtad, proporcionalidad y responsabilidad.</li>
+        <li>Toda empresa que recabe datos debe contar con un <em>Aviso de Privacidad</em>.</li>
+        <li>Las empresas están obligadas a notificar al INAI cualquier vulneración de seguridad que afecte datos personales.</li>
+      </ul>
+      <h4>Datos sensibles</h4>
+      <p>La ley otorga protección reforzada a datos sensibles como origen étnico, creencias religiosas, salud, vida sexual, datos biométricos y genéticos. Requieren consentimiento expreso y por escrito.</p>
+    `
+  },
+  delitos: {
+    title:'Delitos Informáticos',
+    subtitle:'CPF · Cibercrimen · Tipos · Sanciones',
+    icon:'🚨',
+    tags:['CPF Arts. 211bis','Hacking','Phishing','Ransomware','CERT-MX'],
+    content:`
+      <p>Los <strong style="color:#fff">delitos informáticos</strong> son aquellas conductas ilícitas en las que se utiliza un sistema o equipo de cómputo como instrumento o como objeto del delito. México los tipifica en el Código Penal Federal y en diversas leyes especiales.</p>
+      <h4>Tipificación en el CPF</h4>
+      <ul>
+        <li><strong>Art. 211 bis 1:</strong> Acceso ilícito a sistemas de cómputo sin autorización — hasta 2 años de prisión.</li>
+        <li><strong>Art. 211 bis 2:</strong> Modificación, destrucción o pérdida de información — hasta 4 años.</li>
+        <li><strong>Art. 211 bis 5 y 6:</strong> Delitos contra el sistema financiero — hasta 8 años.</li>
+        <li><strong>Art. 211 bis 7:</strong> Agravantes cuando se trate de sistemas del Estado.</li>
+      </ul>
+      <h4>Principales tipos de ciberdelitos</h4>
+      <ul>
+        <li><strong>Hacking / Cracking:</strong> acceso no autorizado a sistemas ajenos.</li>
+        <li><strong>Phishing:</strong> suplantación de identidad digital para obtener datos financieros.</li>
+        <li><strong>Ransomware:</strong> cifrado malicioso de datos con petición de rescate.</li>
+        <li><strong>Cyberbullying:</strong> acoso y hostigamiento mediante medios digitales.</li>
+        <li><strong>Fraude electrónico:</strong> engaños por medios tecnológicos con ánimo de lucro.</li>
+        <li><strong>Sexting no consentido:</strong> difusión de imágenes íntimas sin autorización (Ley Olimpia).</li>
+        <li><strong>Robo de identidad digital:</strong> usurpación de credenciales y perfiles en línea.</li>
+      </ul>
+      <h4>Investigación y prueba</h4>
+      <p>La Policía Cibernética de la Guardia Nacional y la FEDE (Fiscalía Especializada en Delitos Electorales) y la FGR cuentan con unidades especializadas en delitos cibernéticos. La prueba digital (evidencia forense) requiere cadena de custodia estricta para tener validez procesal.</p>
+    `
+  },
+  propiedad: {
+    title:'Propiedad Intelectual Digital',
+    subtitle:'Derechos de autor · Software · LFDA · IMPI',
+    icon:'©',
+    tags:['LFDA','Patentes','Marcas','Software','Dominio .mx'],
+    content:`
+      <p>La <strong style="color:#fff">propiedad intelectual digital</strong> protege las creaciones del intelecto humano expresadas en formato digital. En México se regula principalmente por la Ley Federal del Derecho de Autor (LFDA) y la Ley de la Propiedad Industrial (LPI).</p>
+      <h4>Derechos de autor en el entorno digital</h4>
+      <ul>
+        <li>El software se protege como obra literaria bajo la LFDA. La protección dura toda la vida del autor más 100 años.</li>
+        <li>Las bases de datos originales están protegidas como compilaciones creativas.</li>
+        <li>Los videojuegos, aplicaciones móviles y obras multimedia cuentan con protección integral.</li>
+        <li>El <strong>INDAUTOR</strong> administra el Registro Público del Derecho de Autor en México.</li>
+      </ul>
+      <h4>Piratería digital y sanciones</h4>
+      <ul>
+        <li>Reproducción no autorizada de software: multas de hasta 40,000 salarios mínimos + inhabilitación.</li>
+        <li>La distribución masiva en plataformas digitales puede configurar delito penal.</li>
+        <li>Las plataformas (YouTube, Meta) aplican el sistema DMCA para retiros de contenido.</li>
+      </ul>
+      <h4>Propiedad industrial digital</h4>
+      <ul>
+        <li><strong>Marcas digitales:</strong> los logotipos, nombres y lemas comerciales en línea se registran ante el IMPI.</li>
+        <li><strong>Patentes de software:</strong> en México se protegen mediante modelos de utilidad cuando incorporan un efecto técnico.</li>
+        <li><strong>Nombres de dominio:</strong> .mx se administra por NIC México; los conflictos se resuelven por procedimientos de recuperación de dominios (similar a la UDRP de la OMPI).</li>
+      </ul>
+    `
+  },
+  comercio: {
+    title:'Comercio Electrónico',
+    subtitle:'Contratos digitales · Firma electrónica · LFEA · PROFECO',
+    icon:'🛒',
+    tags:['LFEA','Código de Comercio','PROFECO','CFDI','Firma Electrónica'],
+    content:`
+      <p>El <strong style="color:#fff">comercio electrónico</strong> comprende todas las operaciones de compraventa de bienes o servicios realizadas a través de medios electrónicos. En México se regula por el Código de Comercio, la LFEA, el Código Civil Federal y normas de la PROFECO.</p>
+      <h4>Contratos electrónicos</h4>
+      <ul>
+        <li>Los contratos celebrados por medios electrónicos tienen plena validez jurídica (arts. 89–94 Código de Comercio).</li>
+        <li>El <em>mensaje de datos</em> equivale a la forma escrita cuando es atribuible a las partes.</li>
+        <li>El consentimiento se perfecciona cuando el oferente recibe la aceptación del destinatario.</li>
+      </ul>
+      <h4>Firma Electrónica Avanzada (e.firma)</h4>
+      <ul>
+        <li>La LFEA (2012) regula la firma electrónica avanzada para trámites ante autoridades.</li>
+        <li>El SAT emite la e.firma, que tiene la misma validez que la firma autógrafa.</li>
+        <li>Usa infraestructura de clave pública (PKI) con certificados digitales.</li>
+      </ul>
+      <h4>Protección al consumidor digital</h4>
+      <ul>
+        <li>La PROFECO tiene competencia sobre comercio en plataformas digitales.</li>
+        <li>Los consumidores tienen derecho a retractarse de una compra en línea dentro de los primeros 5 días.</li>
+        <li>Los proveedores están obligados a proporcionar información clara, veraz y comprobable.</li>
+      </ul>
+      <h4>Facturación electrónica (CFDI)</h4>
+      <p>El Comprobante Fiscal Digital por Internet (CFDI) es obligatorio para todas las operaciones comerciales en México. Su gestión corresponde al SAT y garantiza la trazabilidad fiscal de las transacciones en línea.</p>
+    `
+  },
+  seguridad: {
+    title:'Seguridad Informática',
+    subtitle:'Ciberseguridad · Infraestructura crítica · CERT-MX',
+    icon:'🛡',
+    tags:['CERT-MX','ISO 27001','NIST','CNCS','Infraestructura crítica'],
+    content:`
+      <p>La <strong style="color:#fff">seguridad informática jurídica</strong> define las obligaciones legales que tienen personas físicas y morales para proteger sus sistemas de información, así como las consecuencias por incumplirlas.</p>
+      <h4>Obligaciones legales en México</h4>
+      <ul>
+        <li>Las empresas que traten datos personales deben implementar <strong>medidas de seguridad técnicas, administrativas y físicas</strong> (LFPDPPP).</li>
+        <li>El incumplimiento puede resultar en sanciones económicas de hasta 320,000 salarios mínimos por parte del INAI.</li>
+        <li>La Estrategia Nacional de Ciberseguridad (ENCS 2017) establece principios rectores y metas nacionales.</li>
+      </ul>
+      <h4>Infraestructura crítica</h4>
+      <ul>
+        <li>Sectores como banca, salud, energía y telecomunicaciones están sujetos a regulaciones especiales de seguridad.</li>
+        <li>La CNBV regula la ciberseguridad bancaria mediante Circulares como la 3/2012 y sus modificaciones.</li>
+        <li>El IFT regula la seguridad en redes de telecomunicaciones.</li>
+      </ul>
+      <h4>Estándares internacionales aplicables</h4>
+      <ul>
+        <li><strong>ISO/IEC 27001:</strong> Sistema de Gestión de Seguridad de la Información (SGSI).</li>
+        <li><strong>NIST Cybersecurity Framework:</strong> referencia global para gestión de riesgos cibernéticos.</li>
+        <li><strong>PCI DSS:</strong> estándar obligatorio para empresas que procesan tarjetas de pago.</li>
+      </ul>
+      <h4>Notificación de brechas</h4>
+      <p>Ante una vulneración de datos, las organizaciones deben notificar al INAI y a los titulares afectados en el menor tiempo posible. La omisión de notificación agrava las sanciones aplicables.</p>
+    `
+  },
+  derechos: {
+    title:'Derechos Digitales',
+    subtitle:'Internet · Privacidad · Expresión · Neutralidad de red',
+    icon:'🌐',
+    tags:['Acceso a internet','Libertad de expresión','Privacidad','Net neutrality','LGPDPPSO'],
+    content:`
+      <p>Los <strong style="color:#fff">derechos digitales</strong> son los derechos humanos y civiles aplicados al entorno tecnológico. Constituyen la extensión natural de los derechos fundamentales en el espacio digital.</p>
+      <h4>Principales derechos digitales en México</h4>
+      <ul>
+        <li><strong>Acceso a internet:</strong> reconocido implícitamente en el artículo 6 constitucional como parte del derecho a la información y la comunicación.</li>
+        <li><strong>Libertad de expresión digital:</strong> protegida por el artículo 7 constitucional; el Estado no puede censurar contenidos salvo por resolución judicial.</li>
+        <li><strong>Privacidad en línea:</strong> artículo 16 CPEUM protege la inviolabilidad de comunicaciones privadas.</li>
+        <li><strong>Derecho al olvido:</strong> principio por el cual una persona puede solicitar la desindexación de información desactualizada o irrelevante.</li>
+        <li><strong>Identidad digital:</strong> protección contra el uso no autorizado de la identidad de una persona en plataformas digitales.</li>
+      </ul>
+      <h4>Neutralidad de la red</h4>
+      <ul>
+        <li>La Ley Federal de Telecomunicaciones y Radiodifusión (LFTR) establece en México la obligación de neutralidad de red.</li>
+        <li>Los proveedores de internet no pueden discriminar, bloquear ni degradar contenidos o servicios específicos.</li>
+        <li>El IFT es el garante de este principio.</li>
+      </ul>
+      <h4>Violaciones frecuentes</h4>
+      <p>Entre las vulneraciones más comunes: vigilancia masiva sin orden judicial, censura de plataformas por presión gubernamental, rastreo comercial sin consentimiento informado y discriminación algorítmica en servicios digitales.</p>
+    `
+  },
+  responsabilidad: {
+    title:'Responsabilidad de Usuarios y Empresas',
+    subtitle:'Responsabilidad civil · Penal · Plataformas · Safe Harbor',
+    icon:'⚖',
+    tags:['Responsabilidad civil','Responsabilidad objetiva','ISP','Safe Harbor','Plataformas'],
+    content:`
+      <p>El régimen de <strong style="color:#fff">responsabilidad en el entorno digital</strong> distingue entre la responsabilidad de los usuarios finales y la de los intermediarios tecnológicos (ISPs, plataformas, redes sociales).</p>
+      <h4>Responsabilidad de usuarios</h4>
+      <ul>
+        <li>El usuario es responsable de los contenidos que publica en plataformas digitales.</li>
+        <li>Puede incurrir en responsabilidad civil por daño moral (difamación, calumnia digital).</li>
+        <li>La responsabilidad penal aplica cuando los actos configuran un delito tipificado (arts. 211 bis CPF, injurias, amenazas, etc.).</li>
+        <li>Menores de edad: los padres o tutores tienen responsabilidad subsidiaria.</li>
+      </ul>
+      <h4>Responsabilidad de empresas tecnológicas</h4>
+      <ul>
+        <li><strong>Responsabilidad por tratamiento de datos:</strong> las empresas responden ante el INAI por violaciones a la LFPDPPP.</li>
+        <li><strong>Deber de diligencia:</strong> plataformas deben actuar con prontitud ante notificaciones de contenido ilegal (DMCA, aviso y retirada).</li>
+        <li><strong>Responsabilidad del empleador:</strong> la empresa es responsable por los actos de sus empleados en sistemas corporativos.</li>
+      </ul>
+      <h4>Principio de Puerto Seguro (Safe Harbor)</h4>
+      <ul>
+        <li>Los proveedores de servicios de internet (ISP) y plataformas no son responsables por contenidos de terceros siempre que actúen con diligencia ante reportes.</li>
+        <li>En México este principio se aplica de manera análoga a partir de los arts. 114 bis–114 ter de la LFDA.</li>
+      </ul>
+    `
+  },
+  cpf: {
+    title:'Código Penal Federal',
+    subtitle:'Arts. 211 bis · Delitos informáticos · Sanciones',
+    icon:'📜',
+    tags:['CPF','Art. 211 bis','Sanciones','Prisión','Multa'],
+    content:`
+      <p>El <strong style="color:#fff">Código Penal Federal</strong> contiene el núcleo de la tipificación de delitos informáticos en México. El Título Noveno, Capítulo II, dedicado al «Acceso ilícito a sistemas y equipos de informática», fue incorporado en 1999.</p>
+      <h4>Artículos clave</h4>
+      <ul>
+        <li><strong>Art. 211 bis 1:</strong> Acceso sin autorización a sistemas protegidos → 6 meses a 2 años de prisión y 100 a 300 días multa.</li>
+        <li><strong>Art. 211 bis 2:</strong> Modificar, destruir o provocar pérdida de información → 1 a 4 años + multa.</li>
+        <li><strong>Art. 211 bis 3:</strong> Copiar información sin autorización → 3 meses a 2 años.</li>
+        <li><strong>Art. 211 bis 4:</strong> Uso de equipos de telecomunicaciones para acceso ilícito → hasta 6 años.</li>
+        <li><strong>Art. 211 bis 5 y 6:</strong> Cuando el objeto sea el sistema financiero → hasta 8 años.</li>
+        <li><strong>Art. 211 bis 7:</strong> Agravante cuando los sistemas pertenezcan al Estado → hasta 12 años.</li>
+      </ul>
+      <h4>Otros delitos relacionados en el CPF</h4>
+      <ul>
+        <li><strong>Art. 210:</strong> Revelación de secretos obtenidos por medios electrónicos.</li>
+        <li><strong>Art. 386:</strong> Fraude, que incluye el fraude cibernético.</li>
+        <li><strong>Art. 390:</strong> Extorsión, que puede configurarse vía ransomware.</li>
+        <li><strong>Arts. 199 bis:</strong> Revelación de información privada (Ley Olimpia: art. 199 quáter, adición 2020).</li>
+      </ul>
+      <h4>Principio de especialidad</h4>
+      <p>Cuando un mismo acto esté tipificado en el CPF y en una ley especial (como la LFPDPPP), se aplica la norma especial. El CPF actúa como norma general supletoria en materia de ciberdelitos.</p>
+    `
+  },
+  constitucion: {
+    title:'Constitución Política',
+    subtitle:'Arts. 6, 7, 16 CPEUM · Derechos digitales fundamentales',
+    icon:'🏛',
+    tags:['Art. 6','Art. 7','Art. 16','CPEUM','Reforma 2014'],
+    content:`
+      <p>La <strong style="color:#fff">Constitución Política de los Estados Unidos Mexicanos</strong> (CPEUM) reconoce de manera directa e indirecta varios derechos relacionados con el entorno digital. La reforma constitucional de 2014 en telecomunicaciones fue determinante.</p>
+      <h4>Artículo 6 — Derecho a la información</h4>
+      <ul>
+        <li>Garantiza el derecho a la información, a buscarla, recibirla y difundirla por cualquier medio.</li>
+        <li>El Estado debe garantizar el derecho de acceso a las tecnologías de información y comunicación, incluido el acceso a internet.</li>
+        <li>Funda constitucionalmente la neutralidad de red y el libre flujo de información.</li>
+        <li>Establece los principios rectores del sistema de transparencia y el INAI como su garante autónomo.</li>
+      </ul>
+      <h4>Artículo 7 — Libertad de expresión</h4>
+      <ul>
+        <li>Prohíbe la censura previa de cualquier medio de comunicación, incluidos los digitales.</li>
+        <li>La libertad de escribir y publicar ideas no tiene más límites que el ataque a la moral, a la vida privada, o la alteración del orden público.</li>
+        <li>Su interpretación por la SCJN extiende la protección al discurso en redes sociales y medios digitales.</li>
+      </ul>
+      <h4>Artículo 16 — Privacidad e inviolabilidad</h4>
+      <ul>
+        <li>Prohíbe la intromisión en comunicaciones privadas sin resolución judicial.</li>
+        <li>El párrafo segundo, adicionado en 2009, reconoce expresamente el derecho a la <strong>protección de datos personales</strong>, al acceso, rectificación y cancelación de los mismos.</li>
+        <li>La intervención de comunicaciones requiere orden de autoridad judicial federal y causa fundada.</li>
+      </ul>
+      <h4>Artículo 17 — Justicia digital</h4>
+      <p>Reconoce el uso de tecnologías de información para la tramitación de juicios y para el acceso a la justicia. Fundamento de los juicios en línea y notificaciones electrónicas en el sistema judicial mexicano.</p>
+    `
+  }
+};
+
+let currentUser = null;
+
+async function cargarSesion() {
+  if (!supabaseClient) {
+    updateAuthUI();
+    return;
+  }
+
+  const { data } = await supabaseClient.auth.getSession();
+
+  if (data.session && data.session.user) {
+    await cargarPerfil(data.session.user);
+  } else {
+    currentUser = null;
+  }
+
+  updateAuthUI();
+}
+
+async function cargarPerfil(user) {
+  const { data: perfil } = await supabaseClient
+    .from('perfiles')
+    .select('*')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (perfil) {
+    currentUser = {
+      id: perfil.id,
+      name: perfil.nombre,
+      email: perfil.correo
+    };
+    return;
+  }
+
+  const nombre = user.user_metadata?.nombre || user.email;
+
+  await supabaseClient.from('perfiles').upsert([
+    {
+      id: user.id,
+      nombre: nombre,
+      correo: user.email
+    }
+  ]);
+
+  currentUser = {
+    id: user.id,
+    name: nombre,
+    email: user.email
+  };
+}
+
+function showAlert(id, msg, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'alert-msg ' + type;
+  el.style.display = 'block';
+}
+
+function openModal(m) {
+  document.getElementById('modal-' + m).classList.add('active');
+}
+
+function closeModal(m) {
+  document.getElementById('modal-' + m).classList.remove('active');
+  ['login-alert','register-alert','forgot-alert'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) { el.style.display='none'; }
+  });
+}
+
+function switchModal(from, to) {
+  closeModal(from);
+  setTimeout(() => openModal(to), 50);
+}
+
+function requireAuthAccess() {
+  if (!currentUser) {
+    openModal('login');
+    showAlert('login-alert', 'Inicia sesión o crea una cuenta para acceder al contenido.', 'error');
+    return false;
+  }
+  document.getElementById('temas').scrollIntoView({behavior:'smooth'});
+  return true;
+}
+
+
+async function doLogin() {
+  if (!supabaseDisponible()) return;
+
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+
+  if (!email || !pass) {
+    showAlert('login-alert', 'Completa todos los campos.', 'error');
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: pass
+  });
+
+  if (error) {
+    showAlert('login-alert', 'Correo o contraseña incorrectos.', 'error');
+    return;
+  }
+
+  await cargarPerfil(data.user);
+  closeModal('login');
+  updateAuthUI();
+}
+
+async function doRegister() {
+  if (!supabaseDisponible()) return;
+
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const pass2 = document.getElementById('reg-pass2').value;
+
+  if (!name || !email || !pass || !pass2) {
+    showAlert('register-alert', 'Completa todos los campos.', 'error');
+    return;
+  }
+
+  if (pass.length < 6) {
+    showAlert('register-alert', 'La contraseña debe tener al menos 6 caracteres.', 'error');
+    return;
+  }
+
+  if (pass !== pass2) {
+    showAlert('register-alert', 'Las contraseñas no coinciden.', 'error');
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: pass,
+    options: {
+      data: {
+        nombre: name
+      }
+    }
+  });
+
+  if (error) {
+    showAlert('register-alert', error.message, 'error');
+    return;
+  }
+
+  if (data.session && data.user) {
+    await supabaseClient.from('perfiles').upsert([
+      {
+        id: data.user.id,
+        nombre: name,
+        correo: email
+      }
+    ]);
+    await cargarPerfil(data.user);
+    updateAuthUI();
+    closeModal('register');
+    return;
+  }
+
+  showAlert('register-alert', 'Cuenta creada. Revisa tu correo para confirmar y después inicia sesión.', 'success');
+}
+
+async function doForgot() {
+  if (!supabaseDisponible()) return;
+
+  const email = document.getElementById('forgot-email').value.trim();
+
+  if (!email) {
+    showAlert('forgot-alert', 'Ingresa tu correo electrónico.', 'error');
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+
+  if (error) {
+    showAlert('forgot-alert', error.message, 'error');
+    return;
+  }
+
+  showAlert('forgot-alert', 'Correo de recuperación enviado. Revisa tu bandeja de entrada.', 'success');
+}
+
+async function logout() {
+  if (supabaseClient) {
+    await supabaseClient.auth.signOut();
+  }
+  currentUser = null;
+  updateAuthUI();
+}
+
+function updateAuthUI() {
+  const authButtons = document.getElementById('auth-buttons');
+  const userBar = document.getElementById('user-bar');
+  const userDisplay = document.getElementById('user-display');
+  const accessNotice = document.getElementById('access-notice');
+
+  if (currentUser) {
+    document.body.classList.add('logged-in');
+    if (authButtons) authButtons.style.display = 'none';
+    if (userBar) userBar.style.display = 'flex';
+    if (userDisplay) userDisplay.textContent = currentUser.name || currentUser.email;
+    if (accessNotice) accessNotice.style.display = 'none';
+  } else {
+    document.body.classList.remove('logged-in');
+    if (authButtons) authButtons.style.display = 'flex';
+    if (userBar) userBar.style.display = 'none';
+    if (accessNotice) accessNotice.style.display = 'block';
+  }
+}
+
+
+function openDetalle(key) {
+  if (!currentUser) {
+    openModal('login');
+    showAlert('login-alert', 'Inicia sesión o crea una cuenta para leer el contenido.', 'error');
+    return;
+  }
+  const t = topics[key];
+  if(!t) return;
+  const tagsHtml = t.tags.map(tg => `<span class="tag-pill">${tg}</span>`).join('');
+  document.getElementById('detalle-content').innerHTML = `
+    <div style="font-size:3rem;margin-bottom:20px;">${t.icon}</div>
+    <h2>${t.title}</h2>
+    <div class="subtitle">${t.subtitle}</div>
+    <div style="margin-bottom:24px;">${tagsHtml}</div>
+    ${t.content}
+    <div style="margin-top:40px;padding-top:24px;border-top:1px solid var(--border);">
+      <button class="btn-outline" onclick="closeDetalle()" style="font-size:0.85rem;">← Volver a temas</button>
+    </div>
+  `;
+  document.getElementById('tema-detalle').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+  window.scrollTo(0,0);
+}
+
+function closeDetalle() {
+  document.getElementById('tema-detalle').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if(e.target === this) {
+      const id = this.id.replace('modal-','');
+      closeModal(id);
+    }
+  });
+});
+
+window.openModal = openModal;
+window.closeModal = closeModal;
+window.switchModal = switchModal;
+window.doLogin = doLogin;
+window.doRegister = doRegister;
+window.doForgot = doForgot;
+window.logout = logout;
+window.requireAuthAccess = requireAuthAccess;
+window.openDetalle = openDetalle;
+window.closeDetalle = closeDetalle;
+
+cargarSesion();
+</script>
+</body>
+</html>
